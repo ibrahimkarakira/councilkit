@@ -96,8 +96,9 @@ test('a reviewer returning invalid JSON or bad findings is recorded with verdict
   assert.deepEqual(fake.calls.sort(), ['alpha', 'beta']);
   const reviews = w.events().filter((e) => e.type === 'review.submitted');
   assert.deepEqual(reviews.map((e) => [e.data.reviewer, e.data.verdict, e.data.findings.length]), [['alpha', 'error', 0], ['beta', 'error', 0]]);
-  assert.match(reviews[0].data.error, /not JSON/);
-  assert.match(reviews[1].data.error, /findings\[0\]/);
+  assert.deepEqual(reviews.map((e) => e.data.error), ['adapter failed', 'invalid reply']);
+  assert.match(r.out, /alpha: error \(codex reply is not JSON\)/);
+  assert.match(r.out, /beta: error \(findings\[0\]/);
   assert.equal(w.cli('ledger', 'verify', '--slug', 'demo').status, 0);
 });
 
