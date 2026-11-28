@@ -37,7 +37,7 @@ Checked on 2026-11-28 in the Codex CLI source (`codex-rs/exec/src/cli.rs`, `code
 | `error` event | `{"type":"error","message":...}`, unrecoverable stream error | becomes `ok:false` with that message |
 | `item.completed` | `{"type":"item.completed","item":{"id":...,"type":"agent_message","text":...}}`; text is JSON when a schema is given | fallback reply |
 
-`[UNCLEAR]` until a live run is recorded: whether `codex exec` refuses to run outside a git repository without `--skip-git-repo-check` (not passed), and the vendor page https://learn.chatgpt.com/docs/non-interactive-mode, which could not be fetched for this check.
+`codex exec` requires a Git repository unless `--skip-git-repo-check` is passed (https://learn.chatgpt.com/docs/non-interactive-mode, checked on 2026-11-29; see [Codex as host](codex-host.md)). The adapter does not pass it, so it runs only inside a Git repository. Not yet seen in a live run.
 
 ## Tests
 
