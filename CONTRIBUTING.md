@@ -19,10 +19,12 @@ node scripts/check.mjs
 It runs, in order, and stops on the first failure:
 
 1. `node --check` on every `.mjs` file (syntax lint)
-2. `node --test`
-3. `claude plugin validate --strict .`
+2. `no-workflows`: fails if any file exists under `.github/workflows/` (this repository runs no hosted CI)
+3. `forbidden-terms`: prints `forbidden-terms: skipped (no --private-terms)`. Maintainers pass `--private-terms`, which checks every file against a private list of terms kept outside the repository; see [docs/threat-model.md](docs/threat-model.md)
+4. `node --test`
+5. `claude plugin validate --strict .`
 
-Between steps 2 and 3 it prints the plan hash of each portability fixture (`node scripts/check.mjs --hashes` prints only those); see [docs/windows.md](docs/windows.md).
+Between steps 4 and 5 it prints the plan hash of each portability fixture (`node scripts/check.mjs --hashes` prints only those); see [docs/windows.md](docs/windows.md).
 
 To rerun the tests on Linux in `node:22` and `node:24` containers, with the fixture hashes printed per image, then the end-to-end test (`test/e2e.test.mjs`) with `docker run --network none` so it is proven offline:
 

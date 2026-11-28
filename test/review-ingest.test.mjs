@@ -71,7 +71,8 @@ for (const [name, input, error] of [
     assert.equal(e.plan_sha, planSha(PLAN));
     assert.equal(e.data.verdict, 'error');
     assert.deepEqual(e.data.findings, []);
-    assert.match(e.data.error, error);
+    assert.match(r.stderr, error);
+    assert.equal(e.data.error, 'invalid lens output');
     assert.equal(w.cli(['ledger', 'verify', '--slug', 'demo']).status, 0);
   });
 }

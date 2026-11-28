@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listMjs, lint } from '../scripts/check.mjs';
+import { listMjs, lint, findTerms, readTerms, workflowFiles, privateTerms, TERMS_ENV } from '../scripts/check.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -55,4 +55,52 @@ test('--docker runs the full suite per image, then the e2e test with --network n
   assert.ok(offline.length >= 1);
   for (const args of offline) assert.deepEqual(args.slice(-3), ['node', '--test', 'test/e2e.test.mjs']);
   assert.ok(runs.some((args) => args.at(-1) === '--test'), 'the full suite still runs in Docker');
+});
+
+test('readTerms ignores blank lines and # comments; findTerms names file and line, case-insensitively', (t) => {
+  const dir = tempTree({
+    'a.md': 'clean\nmentions Zebra-Quartz here\n',
+    'sub/b.txt': 'nothing\n',
+    'node_modules/x.md': 'zebra-quartz\n',
+    '.councilkit/demo/plan.md': 'zebra-quartz\n',
+  });
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  assert.deepEqual(readTerms('# private\n\nzebra-quartz\n  other  \n'), ['zebra-quartz', 'other']);
+  // The term itself is never printed, only its position in the list (comments and blank lines not counted).
+  assert.deepEqual(findTerms(dir, ['nope', 'zebra-quartz']), [{ file: 'a.md', line: 2, term: 2 }]);
+});
+
+test('workflowFiles lists anything under .github/workflows and nothing else', (t) => {
+  const dir = tempTree({ '.github/ISSUE_TEMPLATE/bug.md': '' });
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  assert.deepEqual(workflowFiles(dir), []);
+  mkdirSync(join(dir, '.github', 'workflows'));
+  writeFileSync(join(dir, '.github', 'workflows', 'ci.yml'), 'on: push\n');
+  assert.deepEqual(workflowFiles(dir), ['.github/workflows/ci.yml']);
+  assert.deepEqual(workflowFiles(root), [], 'this repository runs no workflows');
+});
+
+test('privateTerms fails closed: env var unset, file missing, or file inside the repo', (t) => {
+  const dir = tempTree({ 'a.md': 'zebra-quartz\n', 'terms.txt': 'zebra-quartz\n' });
+  const outside = tempTree({ 'terms.txt': 'zebra-quartz\n', 'clean.txt': 'other\n' });
+  t.after(() => [dir, outside].forEach((d) => rmSync(d, { recursive: true, force: true })));
+  const run = (env, at = dir) => {
+    const lines = [];
+    return { ok: privateTerms(at, env, (l) => lines.push(l)), text: lines.join('\n') };
+  };
+  let r = run({});
+  assert.equal(r.ok, false);
+  assert.match(r.text, new RegExp(`${TERMS_ENV} is not set`));
+  r = run({ [TERMS_ENV]: join(outside, 'missing.txt') });
+  assert.equal(r.ok, false);
+  assert.match(r.text, /cannot read/);
+  r = run({ [TERMS_ENV]: join(dir, 'terms.txt') });
+  assert.equal(r.ok, false);
+  assert.match(r.text, /inside the repository/);
+  r = run({ [TERMS_ENV]: join(outside, 'terms.txt') });
+  assert.equal(r.ok, false);
+  assert.match(r.text, /a\.md:1 matches term 1/);
+  assert.doesNotMatch(r.text, /zebra-quartz/);
+  r = run({ [TERMS_ENV]: join(outside, 'clean.txt') });
+  assert.equal(r.ok, true, r.text);
 });
