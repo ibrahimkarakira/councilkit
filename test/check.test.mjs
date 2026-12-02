@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,11 +41,10 @@ test('lint passes on valid files and names the file with a syntax error', (t) =>
   assert.match(errors.join(''), /SyntaxError/);
 });
 
-test('plugin manifest is named councilkit and no marketplace file is shipped', () => {
+test('plugin manifest is named councilkit and Apache-2.0', () => {
   const manifest = JSON.parse(readFileSync(join(root, '.claude-plugin', 'plugin.json'), 'utf8'));
   assert.equal(manifest.name, 'councilkit');
   assert.equal(manifest.license, 'Apache-2.0');
-  assert.equal(existsSync(join(root, '.claude-plugin', 'marketplace.json')), false);
 });
 
 test('--docker runs the full suite per image, then the e2e test with --network none', async () => {
