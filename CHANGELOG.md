@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## Unreleased
 
+## [0.1.0] - 2026-12-03
+
+First usable slice: plan, cross-model plan review with a judge on contested findings, build record, diff-sized review panel, verdict and report, all bound to a hash-chained evidence ledger. The offline demo needs no model; the `codex` adapter is tested against a fake `codex` only.
+
+- Add the marketplace entry `.claude-plugin/marketplace.json`, `docs/ledger.md` and `.github/release-checklist.md`; set version 0.1.0 (#16).
 - Add the Claude Code plugin manifest and the local check script `scripts/check.mjs` (#1).
 - Add normalised plan hashing (`lib/plan-hash.mjs`) and `councilkit plan hash <file>` (#3).
 - Add the hash-chained evidence ledger library (`lib/ledger.mjs`: canonical JSON, `append`, `verify`) and its line schema (#9).
@@ -28,3 +33,5 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Add cross-OS hash checks: `test/portability.test.mjs` pins the plan hash of a non-ASCII fixture and its BOM, CRLF and trailing-blank twin, and of a CRLF (`core.autocrlf`) checkout; `node scripts/check.mjs` and each `--docker` image print the fixture hashes (`--hashes`), `.gitattributes` sets `*.md text eol=lf`, and `docs/windows.md` records the Windows and Linux results and how to run the CLI on Windows; macOS is `[UNCLEAR]` (#30).
 - Add `docs/codex-host.md` (what Codex can load, by source: verified, tested, `[UNCLEAR]`) and `councilkit emit-instructions --target codex`, which renders the stage skills as plain instructions for `AGENTS.md` (#32).
 - Add `docs/threat-model.md` (what `verify` detects and what it cannot: a writer with repository access can rewrite the whole ledger) and the final `SECURITY.md`. The ledger no longer stores adapter error text, which could quote stderr or the model's reply: a failed review keeps a fixed reason and `error_sha256`. `scripts/check.mjs` gains a `no-workflows` step and a maintainer-only `forbidden-terms` step behind `--private-terms`, which fails closed when `COUNCILKIT_PRIVATE_TERMS` is unset (#35).
+
+[0.1.0]: https://github.com/ibrahimkarakira/councilkit/releases/tag/councilkit--v0.1.0
