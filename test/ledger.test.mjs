@@ -137,6 +137,12 @@ test('tamper: swapping lines 2 and 3 fails', (t) => {
   assert.equal(r.line, 2);
 });
 
+test('limit: removing lines from the end is not detected by plain verify (no head is recorded)', (t) => {
+  const lines = fixtureLines();
+  assert.deepEqual(verify(writeLines(t, lines.slice(0, -1))), { ok: true, line: 4, reason: null });
+  assert.deepEqual(verify(writeLines(t, lines.slice(0, 2))), { ok: true, line: 2, reason: null });
+});
+
 test('tamper: a re-hashed edit still breaks the next line\'s prev', (t) => {
   const lines = fixtureLines();
   const obj = JSON.parse(lines[2]);

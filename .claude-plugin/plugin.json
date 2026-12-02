@@ -1,7 +1,7 @@
 {
   "name": "councilkit",
   "displayName": "councilkit",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Plan, cross-model review with a judge on disagreements, build, a diff-sized review panel, and a hash-chained evidence ledger.",
   "author": { "name": "Ibrahim Karakira", "url": "https://github.com/ibrahimkarakira" },
   "homepage": "https://github.com/ibrahimkarakira/councilkit",

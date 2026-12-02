@@ -1,0 +1,6 @@
+{
+  "name": "councilkit",
+  "description": "councilkit: plan, cross-model review, judge on disagreements, review panel and a hash-chained evidence ledger for Claude Code.",
+  "owner": { "name": "Ibrahim Karakira", "url": "https://github.com/ibrahimkarakira" },
+  "plugins": [{ "name": "councilkit", "source": "./" }]
+}
