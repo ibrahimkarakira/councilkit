@@ -166,7 +166,7 @@ test('verify: invalid JSON, a blank line, unknown type and a truncated last line
   assert.match(verify(writeLines(t, [JSON.stringify(unknown)])).reason, /unknown event type/);
   const truncated = tempFile(t);
   writeFileSync(truncated, `${lines[0]}\n${lines[1]}`);
-  assert.deepEqual(verify(truncated), { ok: false, line: 2, reason: 'last line has no trailing newline (partial write?)' });
+  assert.deepEqual(verify(truncated), { ok: false, line: 2, reason: 'truncated final line' });
 });
 
 test('schema: lists the same event types as the library', () => {
