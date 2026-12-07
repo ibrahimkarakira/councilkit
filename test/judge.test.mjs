@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -126,6 +127,23 @@ test('a needs-human ruling (CLI, replay adapter) makes gate review exit 2 with t
   assert.equal(gate.status, 2);
   assert.match(gate.stderr, new RegExp(`judge needs a human on Acceptance\\|testability: ${reason}`));
   assert.equal(cli('ledger', 'verify', '--slug', 'demo').status, 0);
+});
+
+test('a command judge\'s stderr reaches the ledger as its SHA only, never as text', async (t) => {
+  const { dir, events, add, review } = workdir(t);
+  add('plan.created');
+  review('a', 1, [f('F1', 'Acceptance', 'testability', 'blocker')]);
+  review('b', 1, [f('F1', 'Acceptance', 'testability', 'minor')]);
+  const STDERR = 'JUDGE-STDERR-MARKER token=abc123';
+  const reply = { rulings: [{ key: 'Acceptance|testability', ruling: 'uphold', reason: 'The check is missing.' }] };
+  const script = `process.stdin.resume();process.stdin.on('end',()=>{process.stderr.write(${JSON.stringify(STDERR)});process.stdout.write(${JSON.stringify(JSON.stringify(reply))})})`;
+  const config = { judge: { adapter: 'command', command: [process.execPath, '-e', script] }, rules: RULES };
+  const r = await runJudge('demo', 1, { root: dir, config });
+  assert.equal(r.code, 0, r.err);
+  const ruled = events().at(-1);
+  assert.equal(ruled.type, 'judge.ruled');
+  assert.equal(ruled.data.stderr_sha256, `sha256:${createHash('sha256').update(STDERR, 'utf8').digest('hex')}`);
+  assert.doesNotMatch(readFileSync(join(dir, '.councilkit', 'demo', 'ledger.jsonl'), 'utf8'), /JUDGE-STDERR-MARKER|abc123/);
 });
 
 test('judge refuses a ruling set that does not cover the contested keys, and appends nothing', async (t) => {

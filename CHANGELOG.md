@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## Unreleased
 
+- Add the generic `command` adapter (`lib/adapters/command.mjs`): any CLI as a reviewer or judge, argv array without a shell, prompt on stdin, JSON reply checked against the request schema, 1 MB output cap, timeout and kill, stderr recorded as `stderr_sha256` only; a shell string in `command` is rejected at config load; `docs/adapters.md` (#27).
+
 ## [0.1.0] - 2026-12-03
 
 First usable slice: plan, cross-model plan review with a judge on contested findings, build record, diff-sized review panel, verdict and report, all bound to a hash-chained evidence ledger. The offline demo needs no model; the `codex` adapter is tested against a fake `codex` only.

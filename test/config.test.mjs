@@ -70,6 +70,8 @@ test('other bad values each produce one precise error', () => {
     [{ extra: true }, 'extra is not a known key'],
     [{ reviewers: [] }, 'reviewers must be a non-empty array'],
     [{ reviewers: [{ id: 'a', adapter: 'command' }] }, 'reviewers[0].command must be a non-empty array of non-empty strings'],
+    [{ reviewers: [{ id: 'a', adapter: 'command', command: 'my-cli --json' }] },
+      'reviewers[0].command: adapter command must be an argv array, not a shell string'],
     [{ reviewers: [{ id: 'a', adapter: 'codex' }, { id: 'a', adapter: 'codex' }] }, 'reviewers[1].id duplicates reviewers[0].id'],
     [{ reviewers: [{ id: 'a', adapter: 'codex', timeout_s: 1.5 }] }, 'reviewers[0].timeout_s must be an integer >= 1'],
     [{ reviewers: [{ id: 'a', adapter: 'codex', model: 3 }] }, 'reviewers[0].model must be a string or null'],

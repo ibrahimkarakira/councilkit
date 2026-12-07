@@ -33,7 +33,7 @@ In your own project the stages are the skills `/councilkit:plan`, `/councilkit:p
 ## What does not work yet
 
 - The `codex` adapter has not been run against a real Codex; running the stages inside Codex is `[UNCLEAR]` ([Codex as host](docs/codex-host.md)).
-- No other model adapter exists.
+- Unreleased: the `command` adapter runs any CLI that reads the prompt on stdin and prints JSON ([adapters](docs/adapters.md)); it has been tested with fake CLIs, not with a real model CLI.
 - Tested on Windows 11 and on Linux (`node:22` and `node:24` in Docker), which compute the same plan hashes; macOS is `[UNCLEAR]` until a user confirms ([platform notes](docs/windows.md)).
 
 ## Develop
