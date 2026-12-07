@@ -6,8 +6,9 @@ One file at the repo root will drive the reviewers, the judge, the review panel 
 
 ## Example
 
-The test suite (`test/config.test.mjs`) loads this exact block, so it cannot drift from the code.
+The test suite loads this exact block (`test/config.test.mjs`) and checks it against `schemas/config.schema.json` (`test/docs.test.mjs`), so it cannot drift from the code or the schema.
 
+<!-- test -->
 ```json
 {
   "version": 1,

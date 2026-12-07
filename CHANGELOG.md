@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ## Unreleased
 
 - Add the generic `command` adapter (`lib/adapters/command.mjs`): any CLI as a reviewer or judge, argv array without a shell, prompt on stdin, JSON reply checked against the request schema, 1 MB output cap, timeout and kill, stderr recorded as `stderr_sha256` only; a shell string in `command` is rejected at config load; `docs/adapters.md` (#27).
+- Add the ledger event-type reference with one tested example line per type and the contest definition to `docs/ledger.md`; `test/docs.test.mjs` checks every `<!-- test -->` json block in the docs against its schema, requires an example for every event type, and fails on any broken relative Markdown link (#31).
 
 ## [0.1.0] - 2026-12-03
 

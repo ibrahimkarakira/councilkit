@@ -12,8 +12,16 @@ An adapter is how councilkit asks a model for a review or a ruling. Each reviewe
 
 Vendor-neutral means any second model you can reach through stdin and stdout, not only Codex.
 
+A `councilkit.json` with this one reviewer (`test/docs.test.mjs` checks it against `schemas/config.schema.json`):
+
+<!-- test -->
 ```json
-{ "id": "second", "adapter": "command", "command": ["node", "review-cli.mjs"], "timeout_s": 600 }
+{
+  "version": 1,
+  "reviewers": [
+    { "id": "second", "adapter": "command", "command": ["node", "review-cli.mjs"], "timeout_s": 600 }
+  ]
+}
 ```
 
 The contract:
