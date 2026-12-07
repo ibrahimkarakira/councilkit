@@ -118,6 +118,15 @@ A plan, two reviews that disagree on one finding, the judge's ruling and the pas
 councilkit ledger append --slug <s> --type <t> --data '<json>' [--plan <file>] [--actor '<json>']
 councilkit ledger show --slug <s>
 councilkit ledger verify --slug <s>
+councilkit ledger repair --slug <s> --truncate-last
 ```
 
-Exit codes: 0 ok, 1 I/O error, 2 bad usage or input, 3 ledger chain broken. `append` refuses to extend a broken ledger.
+Exit codes: 0 ok, 1 I/O error or the ledger is locked by another writer, 2 bad usage or input, 3 ledger chain broken. `append` refuses to extend a broken ledger.
+
+## When things go wrong
+
+- **A writer crashed mid-append.** The file ends without a newline and `verify` reports `truncated final line` with its line number. `councilkit ledger repair --slug <s> --truncate-last` removes that line, and only that line, and prints what it removed. It adds nothing to the ledger. If the first damage is anywhere else, `repair` refuses with exit 3 and leaves the file as it is.
+- **Two writers at once.** Every append holds `ledger.lock` next to the ledger, created with the exclusive `wx` flag and removed afterwards, also when the append throws. A second writer gets a lock error (exit 1) and writes nothing. If no writer is running and the lock is still there, a crashed writer left it behind: delete it by hand. The exclusive flag might not work on network file systems ([Node.js fs flags](https://nodejs.org/api/fs.html#file-system-flags)), so keep one writer per ledger on a network drive.
+- **A reviewer times out or returns junk.** It is recorded as `review.submitted` with `verdict: "error"`, no findings and a fixed `error` reason, so the failure is evidence rather than a gap.
+- **The judge cannot decide.** A `needs-human` ruling is recorded and `gate review` exits 2 with the judge's reason.
+- **The diff is empty.** `councilkit panel` reports 0 changed lines, selects tier 1 and warns on stderr that there is nothing to review.
