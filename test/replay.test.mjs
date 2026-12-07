@@ -63,8 +63,7 @@ test('replay refuses a fixture whose request does not match its file name', asyn
   assert.match(answer.error, /does not match its request/);
 });
 
-test('getAdapter names adapters that do not exist yet', () => {
-  assert.throws(() => getAdapter({ adapter: 'command' }), /adapter "command" is not available yet/);
+test('getAdapter names adapters that do not exist', () => {
   assert.throws(() => getAdapter({ adapter: 'nope' }), /unknown adapter "nope"/);
 });
 

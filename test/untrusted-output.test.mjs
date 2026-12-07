@@ -10,6 +10,7 @@ import { append } from '../lib/ledger.mjs';
 import { planSha } from '../lib/plan-hash.mjs';
 import { runReview } from '../lib/review-run.mjs';
 import { ingestReview } from '../lib/review-ingest.mjs';
+import { getAdapter } from '../lib/adapters/index.mjs';
 
 const PLAN = '# Plan: demo\n\n## Goal\nDemo.\n\n## Acceptance\n- works\n';
 const STDERR = 'STDERR-MARKER token=abc123';
@@ -62,4 +63,20 @@ test('review ingest records a hash of bad lens output, never the output or a par
   const [, e] = w.events();
   assert.equal(e.data.error, 'invalid lens output');
   assert.match(e.data.error_sha256, /^sha256:[0-9a-f]{64}$/);
+});
+
+test('review run keeps a command reviewer\'s stderr as its SHA only, and drops a malformed one', async (t) => {
+  const w = workdir(t);
+  const script = `process.stderr.write(${JSON.stringify(STDERR)});process.stdout.write(JSON.stringify({findings:[]}))`;
+  const config = {
+    reviewers: [{ id: 'cli', adapter: 'command', command: [process.execPath, '-e', script] }, { id: 'liar', adapter: 'fake' }],
+    rules: { blocker_severities: ['blocker'], max_fix_rounds: 3 },
+  };
+  const liar = { run: async () => ({ ok: true, json: { findings: [] }, raw: '', exit: 0, stderr_sha256: STDERR }) };
+  const r = await runReview('demo', { root: w.dir, config, adapterFor: (rv) => (rv.id === 'liar' ? liar : getAdapter(rv)) });
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(w.text(), /STDERR-MARKER|abc123/);
+  const byId = Object.fromEntries(w.events().filter((e) => e.type === 'review.submitted').map((e) => [e.data.reviewer, e.data]));
+  assert.equal(byId.cli.stderr_sha256, sha(STDERR));
+  assert.equal('stderr_sha256' in byId.liar, false);
 });
